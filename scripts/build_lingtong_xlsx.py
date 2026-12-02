@@ -143,11 +143,16 @@ def main():
     ws[f"A{note_row}"].alignment = Alignment(vertical="center", wrap_text=True)
     ws.row_dimensions[note_row].height = 34
 
+    proj_items = defaultdict(list)
     for per, label in PERIODS:
-        wsx = wb.create_sheet(label)
-        header(wsx, [("日期", 12), ("项目", 12), ("模型", 26), ("计费项", 44),
+        for it in data[per]:
+            proj_items[it[1]].append([label, it[0], it[2], it[3], it[4], it[5], it[6], it[7]])
+
+    for pid, name in PROJECTS:
+        wsx = wb.create_sheet(name)
+        header(wsx, [("月份", 10), ("日期", 12), ("模型", 26), ("计费项", 46),
                      ("用量", 16), ("单位", 10), ("原价金额(元)", 16), ("应付金额(元)", 16)])
-        items = data[per]
+        items = sorted(proj_items.get(name, []), key=lambda x: (x[1], x[3]))
         for r, it in enumerate(items, 2):
             for c, v in enumerate(it, 1):
                 wsx.cell(r, c, v)
@@ -171,7 +176,7 @@ def main():
             add_total(wsx, len(items), (5, 7, 8), 8)
         else:
             wsx.merge_cells("A2:H2")
-            wsx["A2"] = "本月无消费记录"
+            wsx["A2"] = "该项目的账单中无消费记录"
             wsx["A2"].font = Font(name="Arial", size=10, italic=True, color="667085")
             wsx["A2"].alignment = Alignment(horizontal="center", vertical="center")
 
